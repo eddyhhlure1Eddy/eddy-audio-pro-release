@@ -1,0 +1,55 @@
+███████╗██████╗ ██████╗ ██╗   ██╗
+██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝
+█████╗  ██║  ██║██║  ██║ ╚████╔╝ 
+██╔══╝  ██║  ██║██║  ██║  ╚██╔╝  
+███████╗██████╔╝██████╔╝   ██║   
+╚══════╝╚═════╝ ╚═════╝    ╚═╝   
+
+COPYRIGHT NOTICE AND PROTECTION
+================================
+
+Author: EDDY
+Creator: EDDY
+Developer: EDDY
+
+Copyright (c) 2025 EDDY. All rights reserved.
+
+IMPORTANT LEGAL NOTICE:
+
+1. This software contains copyright protection mechanisms.
+
+2. DO NOT REMOVE OR MODIFY any references to "EDDY" in the source code,
+   documentation, or user interface.
+
+3. The software includes integrity checks that verify the presence of
+   copyright notices. Removing them will cause the application to fail.
+
+4. Any attempt to remove or modify EDDY signatures is a violation of
+   copyright law and will result in:
+   - Application failure
+   - Loss of software functionality
+   - Potential legal consequences
+
+5. Protected elements include but are not limited to:
+   - ASCII art EDDY banners
+   - Author attribution comments
+   - Copyright notices in code
+   - EDDY signatures in UI
+   - Integrity verification functions
+
+6. This software is provided under the MIT License, but the author
+   attribution MUST remain intact in all copies and derivative works.
+
+7. Commercial use, modification, and distribution are permitted ONLY
+   if EDDY attribution remains visible and intact.
+
+WARNING:
+========
+Tampering with copyright protection mechanisms is illegal and unethical.
+Respect the creator's rights. Keep EDDY signatures intact.
+
+For licensing inquiries, contact the original author.
+
+═══════════════════════════════════════════════════════════════
+   PROTECTED BY EDDY | DO NOT REMOVE | COPYRIGHT 2025
+═══════════════════════════════════════════════════════════════

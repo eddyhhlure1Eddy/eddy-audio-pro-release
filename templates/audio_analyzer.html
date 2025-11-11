@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<!-- 
+    ███████╗██████╗ ██████╗ ██╗   ██╗
+    ██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝
+    █████╗  ██║  ██║██║  ██║ ╚████╔╝ 
+    ██╔══╝  ██║  ██║██║  ██║  ╚██╔╝  
+    ███████╗██████╔╝██████╔╝   ██║   
+    ╚══════╝╚═════╝ ╚═════╝    ╚═╝   
+    
+    Audio Analysis Web Interface
+    Created by: EDDY | Developer: EDDY | Designer: EDDY
+    Copyright (c) 2025 EDDY. All rights reserved.
+-->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="EDDY">
+    <meta name="creator" content="EDDY">
+    <title>Professional Audio Analyzer - by EDDY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: rgba(20, 20, 20, 0.9);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .upload-section {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .file-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-section {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .progress-message {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-panel {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-panel h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .spectrum-container {
+            position: relative;
+            height: 400px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .lyrics-panel {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .lyrics-segment {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .lyrics-time {
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .lyrics-text {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .model-info {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4CAF50;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Hover tooltip for waveform */
+        .hover-tooltip {
+            position: absolute;
+            z-index: 20;
+            background: rgba(15, 15, 15, 0.95);
+            color: #fff;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.12);
+            font-size: 12px;
+            pointer-events: none;
+            max-width: 320px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            transform: translate(-50%, -110%);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎵 Professional Audio Analyzer</h1>
+            <p>Spectrum Analysis & Lyrics Transcription</p>
+            <div style="margin-top: 20px; font-size: 48px; font-weight: bold; letter-spacing: 8px; color: #4CAF50; text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);">
+                EDDY
+            </div>
+            <p style="font-size: 12px; opacity: 0.6; margin-top: 5px;">Author & Creator</p>
+        </div>
+
+        <!-- Model Info -->
+        <div class="model-info" id="modelInfo">
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                <div><strong>✓ Whisper Model:</strong> <span id="modelStatus">Loading...</span></div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <label>Mode</label>
+                    <select id="modeSelect" style="background:#111;color:#fff;border:1px solid #333;border-radius:6px;padding:4px 8px;">
+                        <option value="auto" selected>Auto</option>
+                        <option value="gpu">GPU</option>
+                        <option value="cpu">CPU</option>
+                        <option value="low_vram">Low VRAM</option>
+                    </select>
+                    <label>Size</label>
+                    <select id="sizeSelect" style="background:#111;color:#fff;border:1px solid #333;border-radius:6px;padding:4px 8px;">
+                        <option value="tiny">tiny</option>
+                        <option value="base">base</option>
+                        <option value="small">small</option>
+                        <option value="medium" selected>medium</option>
+                        <option value="large">large</option>
+                    </select>
+                    <button id="applyModelBtn" class="btn btn-secondary" style="padding:8px 12px;">Apply</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h2 style="margin-bottom: 20px;">📁 Upload Audio File</h2>
+            <div class="file-input-wrapper">
+                <input type="file" id="audioFile" accept=".wav,.mp3,.flac,.ogg,.m4a">
+                <label for="audioFile" class="file-input-label">
+                    Click to select audio file (WAV, MP3, FLAC, OGG, M4A)
+                </label>
+            </div>
+            <div class="file-info" id="fileInfo">
+                <strong>Selected:</strong> <span id="fileName"></span>
+            </div>
+            <audio id="audioPlayer" controls style="width:100%;margin-top:12px;display:none;">
+                Your browser does not support the audio element.
+            </audio>
+            <div class="button-group" style="grid-template-columns: 1fr 200px;align-items:center;">
+                <button class="btn btn-primary" id="analyzeAllBtn" disabled>
+                    ⚡ Analyze All (Spectrum + Lyrics)
+                </button>
+                <button class="btn btn-secondary" id="exportTxtBtn" disabled>⬇ Export TXT (Lyrics + Peaks)</button>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+            <div class="progress-message" id="progressMessage">Initializing...</div>
+        </div>
+
+        <!-- Main Grid: Left analytics, Right lyrics & markers -->
+        <div id="mainGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Left: analytics (2 cols) -->
+            <div class="lg:col-span-2 space-y-4" id="visualizationGrid" style="display:none;">
+                <div class="chart-panel">
+                    <h3>📈 Audio Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value" id="statDuration">--</div><div class="stat-label">seconds</div></div>
+                        <div class="stat-card"><div class="stat-label">Sample Rate</div><div class="stat-value" id="statSampleRate">--</div><div class="stat-label">Hz</div></div>
+                        <div class="stat-card"><div class="stat-label">Tempo</div><div class="stat-value" id="statTempo">--</div><div class="stat-label">BPM</div></div>
+                        <div class="stat-card"><div class="stat-label">Spectral Centroid</div><div class="stat-value" id="statCentroid">--</div><div class="stat-label">Hz</div></div>
+                    </div>
+                </div>
+                <div class="chart-panel">
+                    <h3>🌊 Amplitude Envelope (RMS)</h3>
+                    <div class="chart-container"><canvas id="waveformChart"></canvas></div>
+                </div>
+                <!-- Lyrics moved under waveform -->
+                <div class="lyrics-panel" id="lyricsPanel">
+                    <div class="flex items-center justify-between"><h3>📝 Transcribed Lyrics</h3>
+                        <button id="btnScrollActive" class="px-3 py-1 rounded bg-cyan-500/60 hover:bg-cyan-500 text-white text-sm">Scroll to Active</button>
+                    </div>
+                    <div id="lyricsContent"></div>
+                </div>
+            </div>
+
+            <!-- Right: entry points only -->
+            <div class="space-y-4" id="rightPanel">
+                <div class="chart-panel" id="entryPointsPanel">
+                    <h3>🎯 Analysis Entry Points</h3>
+                    <div id="markersPanel" class="space-y-3">
+                        <div>
+                            <div class="text-sm opacity-80 mb-1">Beats</div>
+                            <div id="beatList" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div>
+                            <div class="text-sm opacity-80 mb-1">High Energy</div>
+                            <div id="energyList" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div>
+                            <div class="text-sm opacity-80 mb-1">Segments</div>
+                            <div id="segmentList" class="flex flex-col gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFilename = null;
+        let waveformChart = null;
+        let spectrogramChart = null;
+        const audioPlayer = document.getElementById('audioPlayer');
+        let currentLyrics = [];
+        let activeLyricIndex = -1;
+        let hoverGuideX = null; // for vertical guide line
+        let waveformTooltipEl = null;
+
+        function fmtNum(v, digits=2, fallback='—') {
+            if (v === null || v === undefined) return fallback;
+            if (!isFinite(v)) return fallback;
+            return Number(v).toFixed(digits);
+        }
+
+        function secToLabel(t) {
+            if (!isFinite(t)) return '--:--';
+            const m = Math.floor(t/60);
+            const s = t - m*60;
+            return `${String(m).padStart(2,'0')}:${s.toFixed(3).padStart(6,'0')}`;
+        }
+
+        function makeChip(text, onClick) {
+            const span = document.createElement('span');
+            span.className = 'px-2 py-1 rounded bg-white/20 hover:bg-white/30 text-sm cursor-pointer';
+            span.textContent = text;
+            if (onClick) span.addEventListener('click', onClick);
+            return span;
+        }
+
+        // Check model status
+        fetch('/models/info')
+            .then(res => res.json())
+            .then(data => {
+                const el = document.getElementById('modelStatus');
+                if (data.whisper.loaded) {
+                    const device = data.whisper.device || 'cpu';
+                    const cudaName = data.whisper.cuda_device_name || '';
+                    el.textContent = `Loaded (${data.whisper.model_size}) · ${device}${cudaName ? ' / ' + cudaName : ''}`;
+                    // Sync selects
+                    document.getElementById('modeSelect').value = data.whisper.mode || 'auto';
+                    document.getElementById('sizeSelect').value = data.whisper.model_size || 'medium';
+                } else {
+                    el.textContent = 'Not loaded';
+                }
+            })
+            .catch(()=>{});
+
+        // File input handler
+        document.getElementById('audioFile').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').style.display = 'block';
+
+            // Upload file
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    uploadedFilename = data.filename;
+                    // Set audio player source for preview
+                    audioPlayer.src = `/uploads/${uploadedFilename}`;
+                    audioPlayer.style.display = 'block';
+                    document.getElementById('analyzeAllBtn').disabled = false;
+                    document.getElementById('exportTxtBtn').disabled = false;
+
+                    // Try to load existing lyrics
+                    tryLoadExistingLyrics();
+                } else {
+                    alert('Upload failed: ' + data.error);
+                }
+            } catch (error) {
+                alert('Upload error: ' + error);
+            }
+        });
+
+        // Apply model config
+        document.getElementById('applyModelBtn').addEventListener('click', async function() {
+            const mode = document.getElementById('modeSelect').value;
+            const size = document.getElementById('sizeSelect').value;
+            this.disabled = true;
+            this.textContent = 'Applying...';
+            try {
+                const res = await fetch('/models/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: mode, model_size: size })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert('Apply failed: ' + (data.error || 'unknown'));
+                }
+            } catch (e) {
+                alert('Apply error: ' + e);
+            } finally {
+                // Refresh model info
+                fetch('/models/info').then(r=>r.json()).then(d=>{
+                    const device = d.whisper.device || 'cpu';
+                    const cudaName = d.whisper.cuda_device_name || '';
+                    document.getElementById('modelStatus').textContent = `Loaded (${d.whisper.model_size}) · ${device}${cudaName ? ' / ' + cudaName : ''}`;
+                });
+                this.disabled = false;
+                this.textContent = 'Apply';
+            }
+        });
+
+        // Export TXT
+        document.getElementById('exportTxtBtn').addEventListener('click', async function() {
+            if (!uploadedFilename) return;
+            try {
+                const url = `/export/txt/${uploadedFilename}`;
+                // direct navigation to download
+                window.open(url, '_blank');
+            } catch (e) {
+                alert('Export error: ' + e);
+            }
+        });
+
+        // Analyze All (Spectrum + Lyrics)
+        document.getElementById('analyzeAllBtn').addEventListener('click', async function() {
+            if (!uploadedFilename) return;
+            try {
+                // Spectrum first
+                const sp = await fetch(`/analyze/spectrum/${uploadedFilename}`);
+                const spData = await sp.json();
+                if (spData.task_id) {
+                    await monitorProgressPromise(spData.task_id, 'spectrum');
+                }
+                // Then lyrics
+                const ly = await fetch(`/analyze/lyrics/${uploadedFilename}`);
+                const lyData = await ly.json();
+                if (lyData.task_id) {
+                    await monitorProgressPromise(lyData.task_id, 'lyrics');
+                    // Ensure we display persisted result even if inline result is empty
+                    setTimeout(() => { tryLoadExistingLyrics(); }, 300);
+                }
+            } catch (e) {
+                console.error('Analyze all error:', e);
+            }
+        });
+
+        // Promise-based monitor progress (for chaining)
+        function monitorProgressPromise(taskId, type) {
+            return new Promise((resolve) => {
+                monitorProgress(taskId, type, resolve);
+            });
+        }
+
+        // Monitor progress
+        function monitorProgress(taskId, type, onComplete) {
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/progress/${taskId}`);
+                    const data = await response.json();
+
+                    document.getElementById('progressBar').style.width = data.progress + '%';
+                    document.getElementById('progressBar').textContent = data.progress + '%';
+                    document.getElementById('progressMessage').textContent = data.message;
+
+                    if (data.status === 'completed') {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            document.getElementById('progressSection').style.display = 'none';
+                        }, 2000);
+
+                        if (type === 'spectrum') {
+                            displaySpectrumResults(data.result);
+                        } else if (type === 'lyrics') {
+                            const hasSegs = data && data.result && Array.isArray(data.result.segments) && data.result.segments.length;
+                            if (hasSegs) {
+                                displayLyricsResults(data.result);
+                            } else {
+                                // fallback to load existing file if any
+                                tryLoadExistingLyrics();
+                            }
+                        }
+                        if (onComplete) onComplete(data.result);
+                    } else if (data.status === 'error') {
+                        clearInterval(interval);
+                        alert('Error: ' + data.message);
+                        document.getElementById('progressSection').style.display = 'none';
+                        if (onComplete) onComplete(null);
+                    }
+                } catch (error) {
+                    console.error('Progress check error:', error);
+                }
+            }, 500);
+        }
+
+        // Display spectrum results
+        function displaySpectrumResults(result) {
+            document.getElementById('visualizationGrid').style.display = 'grid';
+
+            // Update stats
+            document.getElementById('statDuration').textContent = fmtNum(result.duration, 2);
+            document.getElementById('statSampleRate').textContent = (result.sample_rate || 0).toLocaleString();
+            document.getElementById('statTempo').textContent = fmtNum(result.tempo, 1);
+            document.getElementById('statCentroid').textContent = fmtNum(result.features?.spectral_centroid_mean, 0);
+
+            // Draw waveform
+            drawWaveform(result.waveform);
+
+            // Render entry markers
+            if (result.markers) {
+                renderMarkers(result.markers);
+            }
+        }
+
+        // Draw waveform
+        function drawWaveform(waveform) {
+            const ctx = document.getElementById('waveformChart').getContext('2d');
+
+            if (waveformChart) {
+                waveformChart.destroy();
+            }
+
+            // Build XY points with linear x axis (seconds)
+            const points = waveform.times.map((t, i) => ({ x: t, y: waveform.rms[i] }));
+
+            // Plugin to draw vertical guide line at hoverGuideX
+            const crosshairPlugin = {
+                id: 'crosshair',
+                afterDraw(chart, args, opts) {
+                    if (hoverGuideX == null) return;
+                    const {ctx} = chart;
+                    const xPix = chart.scales.x.getPixelForValue(hoverGuideX);
+                    if (!isFinite(xPix)) return;
+                    ctx.save();
+                    ctx.strokeStyle = '#00BCD4';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(xPix, chart.chartArea.top);
+                    ctx.lineTo(xPix, chart.chartArea.bottom);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            };
+
+            waveformChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'RMS Amplitude',
+                        data: points,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.1,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    parsing: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: { display: true, text: 'Time (seconds)', color: '#fff' },
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Amplitude', color: '#fff' },
+                            ticks: { color: '#fff' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff' } },
+                        tooltip: { enabled: false }
+                    }
+                },
+                plugins: [crosshairPlugin]
+            });
+
+            // Create tooltip element once per render
+            const container = document.querySelector('#waveformChart').parentElement;
+            if (!waveformTooltipEl) {
+                waveformTooltipEl = document.createElement('div');
+                waveformTooltipEl.className = 'hover-tooltip';
+                waveformTooltipEl.style.display = 'none';
+                container.style.position = 'relative';
+                container.appendChild(waveformTooltipEl);
+            }
+
+            const canvas = waveformChart.canvas;
+            canvas.addEventListener('mousemove', (evt) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = evt.clientX - rect.left;
+                const t = waveformChart.scales.x.getValueForPixel(x);
+                if (!isFinite(t)) return;
+                hoverGuideX = t;
+                // Find lyric at time t
+                let lyricText = '';
+                if (currentLyrics && currentLyrics.length) {
+                    let seg = currentLyrics.find(s => t >= (s.start||0) && t < (s.end||0));
+                    if (!seg) {
+                        // fallback to nearest previous segment
+                        for (let i=currentLyrics.length-1;i>=0;i--) {
+                            if (t >= (currentLyrics[i].start||0)) { seg = currentLyrics[i]; break; }
+                        }
+                    }
+                    if (seg) lyricText = seg.text || '';
+                }
+                waveformTooltipEl.innerHTML = `<div><strong>${secToLabel(t)}</strong></div><div>${lyricText || '—'}</div>`;
+                waveformTooltipEl.style.left = `${x}px`;
+                waveformTooltipEl.style.top = `${Math.max(12, evt.clientY - rect.top)}px`;
+                waveformTooltipEl.style.display = 'block';
+                waveformChart.draw();
+            });
+            canvas.addEventListener('mouseleave', () => {
+                hoverGuideX = null;
+                if (waveformTooltipEl) waveformTooltipEl.style.display = 'none';
+                waveformChart.draw();
+            });
+            canvas.addEventListener('click', (evt) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = evt.clientX - rect.left;
+                const t = waveformChart.scales.x.getValueForPixel(x);
+                if (isFinite(t) && audioPlayer && audioPlayer.src) {
+                    audioPlayer.currentTime = Math.max(0, t);
+                    audioPlayer.play();
+                }
+            });
+        }
+
+        // Draw spectrogram
+        function drawSpectrogram(spectrum) {
+            try {
+                const canvas = document.getElementById('spectrogramChart');
+                if (!canvas || !spectrum || !spectrum.data || !spectrum.data.length) {
+                    console.warn('Spectrogram: empty canvas or data');
+                    return;
+                }
+                const ctx = canvas.getContext('2d');
+
+                // Ensure canvas has non-zero size
+                const cw = canvas.clientWidth || canvas.offsetWidth || 800;
+                const ch = canvas.clientHeight || canvas.offsetHeight || 400;
+                canvas.width = Math.max(10, cw);
+                canvas.height = Math.max(10, ch);
+
+                const data = spectrum.data;
+                const width = canvas.width;
+                const height = canvas.height;
+                const timeSteps = (data[0] && data[0].length) ? data[0].length : 0;
+                const freqBins = data.length || 0;
+                if (!timeSteps || !freqBins) {
+                    console.warn('Spectrogram: invalid dimensions', {timeSteps, freqBins});
+                    return;
+                }
+
+                const cellWidth = width / timeSteps;
+                const cellHeight = height / freqBins;
+
+                // Draw heatmap with clamped dB values
+                for (let f = 0; f < freqBins; f++) {
+                    const row = data[f];
+                    if (!row) continue;
+                    for (let t = 0; t < timeSteps; t++) {
+                        let value = row[t];
+                        if (!isFinite(value)) value = -80; // clamp invalid
+                        value = Math.max(-80, Math.min(0, value));
+                        const normalized = (value + 80) / 80; // -80..0 => 0..1
+                        const intensity = Math.max(0, Math.min(1, normalized));
+
+                        // Color gradient: blue -> green -> yellow -> red
+                        let r, g, b;
+                        if (intensity < 0.25) {
+                            r = 0; g = Math.floor(intensity * 4 * 255); b = 255;
+                        } else if (intensity < 0.5) {
+                            r = 0; g = 255; b = Math.floor((0.5 - intensity) * 4 * 255);
+                        } else if (intensity < 0.75) {
+                            r = Math.floor((intensity - 0.5) * 4 * 255); g = 255; b = 0;
+                        } else {
+                            r = 255; g = Math.floor((1 - intensity) * 4 * 255); b = 0;
+                        }
+
+                        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                        ctx.fillRect(t * cellWidth, height - (f + 1) * cellHeight, cellWidth, cellHeight);
+                    }
+                }
+            } catch (e) {
+                console.error('drawSpectrogram error:', e);
+            }
+        }
+
+        // Display lyrics results (robust)
+        function displayLyricsResults(result) {
+            const panel = document.getElementById('lyricsPanel');
+            const content = document.getElementById('lyricsContent');
+
+            panel.style.display = 'block';
+            content.innerHTML = '';
+            const segs = (result && Array.isArray(result.segments)) ? result.segments : [];
+            currentLyrics = segs;
+            if (!segs.length) {
+                content.innerHTML = '<div class="opacity-80 text-sm">No lyrics available yet. If analysis just finished, please wait a moment or try Export/Reload.</div>';
+                console.log('No lyrics segments to display');
+                return;
+            }
+
+            segs.forEach((segment, idx) => {
+                const div = document.createElement('div');
+                div.className = 'lyrics-segment';
+                const startTime = segment.start_time || '00:00.000';
+                const endTime = segment.end_time || '00:00.000';
+                const text = segment.text || '';
+                div.innerHTML = `
+                    <div class="lyrics-time">[${startTime} → ${endTime}]</div>
+                    <div class="lyrics-text">${text}</div>
+                `;
+                div.dataset.start = segment.start || 0;
+                div.dataset.end = segment.end || 0;
+                div.dataset.index = idx;
+                content.appendChild(div);
+            });
+
+            console.log('Lyrics panel displayed with', currentLyrics.length, 'segments');
+        }
+
+        // Render markers (beats, energy peaks, segments)
+        function renderMarkers(markers) {
+            const beatList = document.getElementById('beatList');
+            const energyList = document.getElementById('energyList');
+            const segmentList = document.getElementById('segmentList');
+            beatList.innerHTML = '';
+            energyList.innerHTML = '';
+            segmentList.innerHTML = '';
+
+            // Beats: sample every 8 to avoid overflow
+            const beats = (markers.beats || []).filter(t => isFinite(t));
+            const beatStep = Math.max(1, Math.floor(beats.length/64));
+            beats.forEach((t, i) => {
+                if (i % beatStep !== 0) return;
+                const chip = makeChip(secToLabel(t), () => jumpTo(t));
+                beatList.appendChild(chip);
+            });
+
+            // Energy peaks: top 24 evenly sampled
+            const energies = (markers.energy_peaks || []).slice(0, 120);
+            const eStep = Math.max(1, Math.floor(energies.length/24));
+            energies.forEach((t, i) => {
+                if (i % eStep !== 0) return;
+                const chip = makeChip('🔥 ' + secToLabel(t), () => jumpTo(t));
+                energyList.appendChild(chip);
+            });
+
+            // Segments as blocks
+            (markers.segments || []).forEach((s) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white/10 rounded px-2 py-1';
+                const label = document.createElement('div');
+                label.textContent = `Segment ${s.id}`;
+                const btns = document.createElement('div');
+                const startBtn = makeChip(secToLabel(s.start_time), () => jumpTo(s.start_time));
+                const endBtn = makeChip(secToLabel(s.end_time), () => jumpTo(Math.max(0, s.end_time - 0.05)));
+                btns.appendChild(startBtn); btns.appendChild(endBtn);
+                row.appendChild(label); row.appendChild(btns);
+                segmentList.appendChild(row);
+            });
+        }
+
+        function jumpTo(t) {
+            if (!audioPlayer.src) return;
+            audioPlayer.currentTime = Math.max(0, t);
+            audioPlayer.play();
+        }
+
+        // Active lyric highlight against audio time
+        audioPlayer.addEventListener('timeupdate', () => {
+            if (!currentLyrics || currentLyrics.length === 0) return;
+            const t = audioPlayer.currentTime;
+            let idx = activeLyricIndex;
+            if (idx < 0 || idx >= currentLyrics.length || t < currentLyrics[idx].start || t >= currentLyrics[idx].end) {
+                idx = currentLyrics.findIndex(s => t >= s.start && t < s.end);
+            }
+            if (idx !== -1 && idx !== activeLyricIndex) {
+                activeLyricIndex = idx;
+                const nodes = document.querySelectorAll('#lyricsContent .lyrics-segment');
+                nodes.forEach(n => n.style.outline = '');
+                const node = nodes[idx];
+                if (node) {
+                    node.style.outline = '2px solid #00BCD4';
+                    // Auto scroll to keep current lyric centered
+                    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+
+        document.getElementById('btnScrollActive').addEventListener('click', () => {
+            const nodes = document.querySelectorAll('#lyricsContent .lyrics-segment');
+            const node = nodes[activeLyricIndex];
+            if (node) node.scrollIntoView({behavior:'smooth', block:'center'});
+        });
+
+        async function tryLoadExistingLyrics() {
+            if (!uploadedFilename) return;
+            try {
+                console.log('Loading lyrics for:', uploadedFilename);
+                const res = await fetch(`/lyrics/load/${uploadedFilename}`);
+                const data = await res.json();
+                console.log('Lyrics response:', data);
+                if (data.success && data.result) {
+                    displayLyricsResults(data.result);
+                    console.log('Lyrics displayed:', data.result.segments?.length || 0, 'segments');
+                } else {
+                    console.log('No lyrics found');
+                }
+            } catch (e) {
+                console.error('Error loading lyrics:', e);
+            }
+        }
+        
+        // EDDY - Console signature - DO NOT REMOVE
+        console.log('%c███████╗██████╗ ██████╗ ██╗   ██╗', 'color: #4CAF50; font-weight: bold;');
+        console.log('%c██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝', 'color: #4CAF50; font-weight: bold;');
+        console.log('%c█████╗  ██║  ██║██║  ██║ ╚████╔╝ ', 'color: #4CAF50; font-weight: bold;');
+        console.log('%c██╔══╝  ██║  ██║██║  ██║  ╚██╔╝  ', 'color: #4CAF50; font-weight: bold;');
+        console.log('%c███████╗██████╔╝██████╔╝   ██║   ', 'color: #4CAF50; font-weight: bold;');
+        console.log('%c╚══════╝╚═════╝ ╚═════╝    ╚═╝   ', 'color: #4CAF50; font-weight: bold;');
+        console.log('%cCreated by EDDY | Copyright 2025', 'color: #4CAF50; font-size: 14px;');
+        console.log('%c⚠️ WARNING: This code is copyright protected.', 'color: #FF9800; font-weight: bold; font-size: 12px;');
+        console.log('%cDO NOT REMOVE EDDY signatures. Violation will cause application failure.', 'color: #FF5722; font-size: 11px;');
+    </script>
+    
+    <!-- EDDY Footer -->
+    <div style="position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); padding: 10px; text-align: center; font-size: 12px; border-top: 1px solid rgba(76, 175, 80, 0.3); z-index: 1000;">
+        <span style="color: #4CAF50; font-weight: bold;">EDDY</span> | 
+        <span style="opacity: 0.7;">Professional Audio Analysis Tool</span> | 
+        <span style="opacity: 0.7;">© 2025 EDDY. All rights reserved.</span>
+    </div>
+</body>
+</html>
